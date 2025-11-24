@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal App - Create Account</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8f8fa;
+        }
+        .main-container { 
+            width: 95%; 
+            max-width: 1200px; /* Lebih lebar */
+            min-height: 90vh; 
+        }
+        .blur-circle {
+            position: absolute;
+            top: 50%;
+            left: 70%; 
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            background: #6b46c1; /* Violet */
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            z-index: 0;
+            display: none;
+        }
+        @media (min-width: 1024px) {
+            .blur-circle { display: block; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen relative overflow-hidden">
+    <div class="blur-circle"></div> 
+
+    <div class="main-container bg-white rounded-xl shadow-2xl grid grid-cols-1 lg:grid-cols-2 relative z-10">
+        
+        <!-- Kolom Kiri: Form Registrasi -->
+        <div class="p-10 md:p-16 lg:p-20 flex flex-col justify-center">
+            <h1 class="text-3xl font-semibold mb-2 text-gray-900">Create an account</h1>
+            <p class="text-gray-500 mb-8 text-sm">Start your free trial today.</p>
+        
+            <form id="registerForm">
+                <div class="mb-4">
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-violet-600 focus:border-violet-600" placeholder="Nama Anda" required>
+                </div>
+                <div class="mb-4">
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-violet-600 focus:border-violet-600" placeholder="email@contoh.com" required>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-violet-600 focus:border-violet-600" placeholder="Minimal 8 karakter" required>
+                </div>
+                <div class="mb-6">
+                    <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password</label>
+                    <input type="password" id="password_confirmation" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-violet-600 focus:border-violet-600" required>
+                </div>
+                
+                <button type="submit" class="w-full bg-violet-600 text-white p-3 rounded-lg font-semibold hover:bg-violet-700 transition duration-150 shadow-md mb-6">
+                    Register
+                </button>
+                
+                <p id="message" class="text-center mt-4 text-sm font-medium"></p>
+
+                <div class="text-center mt-6 text-sm">
+                    <p class="text-gray-600">Already have an account? 
+                        <a href="login.html" class="text-violet-600 font-semibold hover:underline">Sign In here</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Kolom Kanan: Tagline dan Visi -->
+        <div class="hidden lg:flex items-center justify-center p-16 bg-gray-50 border-l border-gray-100">
+            <div class="text-center">
+                <h2 class="text-5xl font-extrabold text-violet-700 mb-4">JADWAL APP</h2>
+                <h3 class="text-3xl font-bold text-gray-800 mb-6">Mulai Atur Data Anda Hari Ini.</h3>
+                <p class="text-gray-600 text-lg">
+                    Daftar akun baru dan nikmati kemudahan mengelola seluruh jadwal mata kuliah dan sumber daya di sistem terdistribusi ini.
+                </p>
+                <!-- SVG Manual: Ikon Daftar Cek -->
+                <svg class="mx-auto mt-8 w-24 h-auto text-violet-500" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 11L12 14L22 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M20 12V18C20 18.5304 19.7893 19.0391 19.4142 19.4142C19.0391 19.7893 18.5304 20 18 20H6C5.46957 20 4.96086 19.7893 4.58579 19.4142C4.21071 19.0391 4 18.5304 4 18V6C4 5.46957 4.21071 4.96086 4.58579 4.58579C4.96086 4.21071 5.46957 4 6 4H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI PENTING ---
+        const BASE_URL = 'http://192.168.1.10:8000/api'; 
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+        });
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const messageDisplay = document.getElementById('message');
+            messageDisplay.textContent = 'Processing registration...';
+            messageDisplay.classList.remove('text-red-500', 'text-green-500');
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const password_confirmation = document.getElementById('password_confirmation').value;
+
+            try {
+                const response = await fetch(`${BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, password_confirmation })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    const successMessage = data.messages || 'Registration Successful!';
+                    messageDisplay.textContent = successMessage + ' Redirecting to login...';
+                    messageDisplay.classList.add('text-green-500');
+                    
+                    setTimeout(() => {
+                         window.location.href = 'login.html';
+                    }, 1500);
+                } else if (response.status === 422) {
+                    const errors = data;
+                    let errorList = '';
+                    for (const key in errors) {
+                        if (errors.hasOwnProperty(key)) {
+                            errorList += `${errors[key].join(', ')}. `;
+                        }
+                    }
+                    messageDisplay.textContent = 'Validation Failed: ' + errorList;
+                    messageDisplay.classList.add('text-red-500');
+
+                } else {
+                    messageDisplay.textContent = data.message || 'Registration failed. Server error.';
+                    messageDisplay.classList.add('text-red-500');
+                }
+            } catch (error) {
+                console.error('Error during registration:', error);
+                messageDisplay.textContent = 'Network error. Check IP and server status.';
+                messageDisplay.classList.add('text-red-500');
+            }
+        }
+    </script>
+</body>
+</html>

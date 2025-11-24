@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal App - Sign In</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8f8fa;
+        }
+        .main-container { 
+            width: 95%; 
+            max-width: 1200px; /* Lebih lebar */
+            min-height: 90vh; 
+        }
+        .blur-circle {
+            position: absolute;
+            top: 50%;
+            left: 70%; 
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            background: #6b46c1; /* Violet */
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            z-index: 0;
+            display: none;
+        }
+        @media (min-width: 1024px) {
+            .blur-circle { display: block; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen relative overflow-hidden">
+    <div class="blur-circle"></div> 
+    
+    <div class="main-container bg-white rounded-xl shadow-2xl grid grid-cols-1 lg:grid-cols-2 relative z-10">
+        
+        <!-- Kolom Kiri: Form Login -->
+        <div class="p-10 md:p-16 lg:p-20 flex flex-col justify-center">
+            <h1 class="text-3xl font-semibold mb-2 text-gray-900">Welcome back</h1>
+            <p class="text-gray-500 mb-8 text-sm">Welcome back! Please enter your details.</p>
+
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-violet-600 focus:border-violet-600" placeholder="Enter your email" required>
+                </div>
+                <div class="mb-2">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-violet-600 focus:border-violet-600" placeholder="••••••••" required>
+                </div>
+                
+                <div class="flex justify-between items-center mb-6 text-sm">
+                    <div class="flex items-center">
+                        <input id="remember" type="checkbox" class="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500">
+                        <label for="remember" class="ml-2 text-gray-500">Remember me</label>
+                    </div>
+                    <a href="#" class="text-violet-600 hover:text-violet-800 font-medium">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="w-full bg-violet-600 text-white p-3 rounded-lg font-semibold hover:bg-violet-700 transition duration-150 shadow-md mb-6">
+                    Sign in
+                </button>
+
+                <p id="message" class="text-center mt-4 text-sm font-medium"></p>
+
+                <div class="text-center mt-6 text-sm">
+                    <p class="text-gray-600">Don't have an account? 
+                        <a href="register.html" class="text-violet-600 font-semibold hover:underline">Sign up</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Kolom Kanan: Tagline dan Visi -->
+        <div class="hidden lg:flex items-center justify-center p-16 bg-gray-50 border-l border-gray-100">
+            <div class="text-center">
+                <h2 class="text-5xl font-extrabold text-violet-700 mb-4">JADWAL APP</h2>
+                <h3 class="text-3xl font-bold text-gray-800 mb-6">Kelola Waktu Anda dengan Efisien.</h3>
+                <p class="text-gray-600 text-lg">
+                    Aplikasi terdistribusi untuk manajemen mata kuliah, ruang kelas, dan dosen. 
+                    Akses data real-time, di mana pun Anda berada.
+                </p>
+                <!-- SVG Manual: Ikon Jam/Waktu -->
+                <svg class="mx-auto mt-8 w-24 h-auto text-violet-500" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI PENTING ---
+        const BASE_URL = 'http://192.168.1.10:8000/api'; 
+        let USER_TOKEN = localStorage.getItem('access_token');
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            if (USER_TOKEN) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', handleLogin);
+            }
+        });
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const messageDisplay = document.getElementById('message');
+            messageDisplay.textContent = 'Processing...';
+            messageDisplay.classList.remove('text-red-500', 'text-green-500');
+
+            try {
+                const response = await fetch(`${BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    // MENGGUNAKAN 'acces_token' (satu 's') SESUAI BACKEND ANDA
+                    localStorage.setItem('access_token', data.acces_token);
+                    USER_TOKEN = data.acces_token;
+                    messageDisplay.textContent = 'Login Successful! Redirecting...';
+                    messageDisplay.classList.add('text-green-500');
+                    setTimeout(() => {
+                         window.location.href = 'index.html';
+                    }, 500);
+                } else {
+                    messageDisplay.textContent = data.message || 'Login Failed. Check credentials.';
+                    messageDisplay.classList.add('text-red-500');
+                }
+            } catch (error) {
+                console.error('Error during login:', error);
+                messageDisplay.textContent = 'Network error. Check IP and server status.';
+                messageDisplay.classList.add('text-red-500');
+            }
+        }
+    </script>
+</body>
+</html>
